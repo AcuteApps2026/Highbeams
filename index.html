@@ -34,7 +34,7 @@ form p{font-size:15px;margin:0 0 8px}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Game board with a hidden word"></canvas>
 <header><h1>Highbeams</h1><p id="s" aria-live="polite">Find the hidden word: 4 to 6 letters, 5 lines. Each new line must cross an earlier one.</p></header>
-<details id="k" hidden><summary>Test settings</summary>
+<details id="k"><summary>Test settings</summary>
 <label class="t"><input id="r1" type="checkbox">Cross top and bottom of the word</label>
 <label class="t"><input id="r2" type="checkbox" checked>Cross an earlier line</label>
 <label>Letter thickness <output id="fo"></output><input id="ft" type="range" min="1" max="3.5" step="0.25" value="2"></label>
@@ -101,7 +101,6 @@ c.onpointerup=e=>{if(!drag||!e.isPrimary)return;const {l,h,no}=drag;drag=null;if
 c.onpointercancel=()=>{drag=null;draw()};
 $('f').onsubmit=e=>{e.preventDefault();check();if($('go').disabled)return;S.guess=val();S.over=S.guess==WORDS[S.w]?1:2;$('g').blur();draw();ui()};
 $('n').onclick=()=>{grow=null;quiet();S={v:WORDS.length,w:(S.w+1)%WORDS.length,lines:[],over:0};$('g').value='';draw();ui()};
-$('k').hidden=location.hash!='#test';
 const start=s=>{if(s?.lines?.length<=MAX&&s.v==WORDS.length)S=s;const ro=new ResizeObserver(size);ro.observe(c);size();ui();Promise.all([document.fonts?.load('200 40px Inter'),document.fonts?.load('500 40px Inter')]).then(size,()=>{})};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }</script></body></html>

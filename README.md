@@ -12,6 +12,8 @@ A word game prototype. A 4 to 6 letter word is hidden on the screen. Drag to dra
 
 ## Testing
 
-Add `#test` to the end of the link to show the test settings (line rules and thicknesses).
+Open **Test settings** under the title to switch line rules on or off and change the letter and line thickness.
+
+Everyone starts on the same word each day and gets the words in the same order. Reloading the page goes back to the day's first word.
 
 The whole game is in `index.html`. There is no build step.
