@@ -47,10 +47,13 @@ const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),off=document
 const css=getComputedStyle(document.documentElement),col=k=>css.getPropertyValue(k).trim(),FONT=(s,w=wt)=>`${w} ${s}px Inter,"Helvetica Neue",Arial,sans-serif`;
 let wt=200; // current letter weight; both sliders are multiples of the original (weight 200) letter stroke
 const stem=w=>{o.font=FONT(1000,w);const m=o.measureText('I');return(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/1000};
-const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+// Testing: a random word every game, without repeats on this device. Later: one word per day for everyone, from a master list.
+let seen=[];try{seen=JSON.parse(localStorage.getItem('hw2-seen'))||[]}catch{}
+function pick(){if(!Array.isArray(seen)||seen.length>=WORDS.length)seen=[];let i;do i=Math.floor(Math.random()*WORDS.length);while(seen.includes(WORDS[i]));
+  seen.push(WORDS[i]);try{localStorage.setItem('hw2-seen',JSON.stringify(seen))}catch{}return i}
 // lines are stored relative to the word (centre = 0,0; unit = font size) so they stay put on resize
 const MAX=5,pts=n=>MAX+1-n,pl=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
-let S={v:WORDS.length,w:day%WORDS.length,lines:[],over:0},drag=null,G={},grow=null; // grow: the newest line stretching from the dragged segment to the screen edges
+let S={v:WORDS.length,w:pick(),lines:[],over:0},drag=null,G={},grow=null; // grow: the newest line stretching from the dragged segment to the screen edges
 function size(){
   const W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1;
   for(const k of [c,off]){k.width=W*r;k.height=H*r}
@@ -100,7 +103,7 @@ c.onpointermove=e=>{if(!drag||!e.isPrimary)return;const dx=e.offsetX-drag.x,dy=e
 c.onpointerup=e=>{if(!drag||!e.isPrimary)return;const {l,h,no}=drag;drag=null;if(l&&no)return reject(no);if(l){S.lines.push(l);extend(l,h)}draw();ui()};
 c.onpointercancel=()=>{drag=null;draw()};
 $('f').onsubmit=e=>{e.preventDefault();check();if($('go').disabled)return;S.guess=val();S.over=S.guess==WORDS[S.w]?1:2;$('g').blur();draw();ui()};
-$('n').onclick=()=>{grow=null;quiet();S={v:WORDS.length,w:(S.w+1)%WORDS.length,lines:[],over:0};$('g').value='';draw();ui()};
+$('n').onclick=()=>{grow=null;quiet();S={v:WORDS.length,w:pick(),lines:[],over:0};$('g').value='';draw();ui()};
 const start=s=>{if(s?.lines?.length<=MAX&&s.v==WORDS.length)S=s;const ro=new ResizeObserver(size);ro.observe(c);size();ui();Promise.all([document.fonts?.load('200 40px Inter'),document.fonts?.load('500 40px Inter')]).then(size,()=>{})};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }</script></body></html>
