@@ -16,6 +16,6 @@ A word game prototype. Each round has 3 hidden words of 4 to 6 letters. Drag to 
 
 Open **Test settings** under the title to turn the crossing rule off or change the letter and line thickness.
 
-For now, every round picks 3 random words, without repeats on the same device. Later, everyone will get the same 3 words each day from a master list.
+For now, everyone gets the same words on the same date. Refreshing goes back to the day's first 3 words, and **Play 3 more** moves on to the next 3. Later, there will be one set of 3 a day from a master list.
 
 The whole game is in `index.html`. There is no build step.
