@@ -50,9 +50,9 @@ form p{font-size:15px;margin:0 0 8px}
 <canvas id="c" role="img" aria-label="Game board with a hidden word"></canvas>
 <header><h1>Highbeams</h1><p id="rd"></p><p id="s" aria-live="polite">Guess now for 5 points, or draw up to 4 more lines. Each must cross an earlier one.</p>
 <details id="k"><summary>Test settings</summary>
-<label class="t"><input id="r2" type="checkbox" checked>New lines must cross an earlier one</label>
-<label>Letter thickness <output id="fo"></output><input id="ft" type="range" min="1" max="3.5" step="0.25" value="1.25"></label>
-<label>Line thickness <output id="lo"></output><input id="lt" type="range" min="0.125" max="2" step="0.125" value="0.25"></label></details></header>
+<label class="t"><input id="r2" autocomplete="off" type="checkbox" checked>New lines must cross an earlier one</label>
+<label>Letter thickness <output id="fo"></output><input id="ft" autocomplete="off" type="range" min="1" max="3.5" step="0.25" value="3.5"></label>
+<label>Line thickness <output id="lo"></output><input id="lt" autocomplete="off" type="range" min="0.125" max="2" step="0.125" value="1.125"></label></details></header>
 <form id="f"><p>4 to 6 letters. One guess per word.</p><div><input id="g" aria-label="Your guess" placeholder="Your guess" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="go">Guess</button></div></form>
 <div id="end" hidden><b id="m" aria-live="polite"></b><button id="n">Next word</button></div>
 <section id="done" hidden aria-live="polite"><h2 id="dh"></h2><strong id="dt"></strong><span class="u">points</span><ul id="res"></ul><button id="again">Play 3 more (for testing)</button></section>
@@ -122,10 +122,9 @@ function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)ret
     requestAnimationFrame(step)})}
 const val=()=>$('g').value.trim().toUpperCase(),check=()=>$('go').disabled=!/^[A-Z]{4,6}$/.test(val());
 $('g').oninput=check;
-for(const i of ['r2']){try{const v=localStorage.getItem('hw5-'+i);if(v)$(i).checked=v=='1'}catch{}
-  $(i).onchange=()=>{try{localStorage.setItem('hw5-'+i,$(i).checked?1:0)}catch{}quiet();draw();ui()}}
-for(const i of ['ft','lt']){try{const v=localStorage.getItem('hw5-'+i);if(v)$(i).value=v}catch{}
-  $(i).oninput=()=>{try{localStorage.setItem('hw5-'+i,$(i).value)}catch{}size()}}
+// test settings are never saved: a refresh puts every device back on the same defaults
+$('r2').onchange=()=>{quiet();draw();ui()};
+for(const i of ['ft','lt'])$(i).oninput=size;
 c.onpointerdown=e=>{if(S.over||S.lines.length>=MAX||!e.isPrimary||e.button)return;e.preventDefault();$('g').blur();$('k').open=false;grow=null;quiet();c.setPointerCapture(e.pointerId);drag={x:e.offsetX,y:e.offsetY}};
 c.onpointermove=e=>{if(!drag||!e.isPrimary)return;const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y,h=Math.hypot(dx,dy);
   drag.h=h;drag.l=h<12?null:[(drag.x-G.cx)/G.fs,(drag.y-G.cy)/G.fs,dx/h,dy/h];drag.no=drag.l?why(drag.l):0;draw()};
