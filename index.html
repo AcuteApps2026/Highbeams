@@ -62,10 +62,12 @@ const stem=w=>{o.font=FONT(1000,w);const m=o.measureText('I');return(m.actualBou
 // Testing: everyone gets the same words. A refresh starts at today's first set of 3; "Play 3 more" moves to the next set.
 // Each local date owns 30 words (10 sets). Later: one set per day from a master list.
 const now=new Date(),DAY=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);let set=0;
+// Testing: while ONE is set, every device always shows only this word. Set it to '' to go back to rounds of 3.
+const ONE='MARKET';
 // lines are stored relative to the word (centre = 0,0; unit = font size) so they stay put on resize
 const MAX=5,pts=n=>MAX+1-n,pl=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 // a round is 3 words; every word opens with one given line, level through the exact middle, which counts as line 1
-const ROUND=3,V='r4-'+WORDS.length,first=()=>[[0,0,1,0]],fresh=()=>({v:V,set,round:Array.from({length:ROUND},(_,k)=>(DAY*30+set*ROUND+k)%WORDS.length),i:0,pts:[],lines:first(),over:0});
+const ROUND=3,V='r5-'+ONE+WORDS.length,first=()=>[[0,0,1,0]],fresh=()=>({v:V,set,round:Array.from({length:ROUND},(_,k)=>ONE?WORDS.indexOf(ONE):(DAY*30+set*ROUND+k)%WORDS.length),i:0,pts:[],lines:first(),over:0});
 const W0=()=>WORDS[S.round[S.i]],total=()=>S.pts.reduce((a,b)=>a+b,0);
 let S=fresh(),drag=null,G={},grow=null; // grow: the newest line stretching from the dragged segment to the screen edges
 function size(){
@@ -95,10 +97,10 @@ const hits=l=>S.lines.some(m=>{const d=l[2]*m[3]-l[3]*m[2];if(Math.abs(d)<1e-9)r
 const why=l=>$('r2').checked&&!hits(l);
 let note=0;const quiet=()=>{clearTimeout(note);note=0};
 function reject(){quiet();note=setTimeout(()=>{quiet();ui()},2500);draw();$('s').textContent='Not counted. It has to cross one of the earlier lines on screen.'}
-function ui(){const n=S.lines.length,e=S.over,last=S.i==ROUND-1;
-  $('rd').textContent=`Word ${S.i+1} of ${ROUND} · ${pl(total(),'point')}`;
+function ui(){const n=S.lines.length,e=S.over,last=!ONE&&S.i==ROUND-1;
+  $('rd').textContent=ONE?'Testing: same word every time':`Word ${S.i+1} of ${ROUND} · ${pl(total(),'point')}`;
   $('s').textContent=e?'':n==1?`Guess now for ${pts(1)} points, or draw up to ${MAX-1} more lines.${$('r2').checked?' Each must cross an earlier one.':''}`:n<MAX?`Line ${n} of ${MAX}. Guess now for ${pl(pts(n),'point')}.`:`No lines left. Make your guess for ${pl(pts(n),'point')}.`;
-  $('f').hidden=!!e;$('end').hidden=!e;$('done').hidden=!S.done;$('n').hidden=last;check();
+  $('f').hidden=!!e;$('end').hidden=!e;$('done').hidden=!S.done;$('n').textContent=ONE?'Same word again':'Next word';$('n').hidden=last;check();
   if(e){$('m').textContent=(e==1?`Yes! ${pl(pts(n),'point')} for ${pl(n,'line')}.`:`No points. It was ${W0()}, not ${S.guess}.`);
     const T=total(),M=ROUND*pts(1);$('dt').textContent=`${T}/${M}`;$('dh').textContent=T==M?'Yay, a perfect score!':T>=10?'Yay, what a round!':T>0?'Yay, you’re done!':'All done. Tough one!';
     if(last)$('res').innerHTML=S.pts.map((p,i)=>`<li><span>${WORDS[S.round[i]]}</span><span>${pl(p,'point')}</span></li>`).join('')}
@@ -124,8 +126,8 @@ c.onpointermove=e=>{if(!drag||!e.isPrimary)return;const dx=e.offsetX-drag.x,dy=e
   drag.h=h;drag.l=h<12?null:[(drag.x-G.cx)/G.fs,(drag.y-G.cy)/G.fs,dx/h,dy/h];drag.no=drag.l?why(drag.l):0;draw()};
 c.onpointerup=e=>{if(!drag||!e.isPrimary)return;const {l,h,no}=drag;drag=null;if(l&&no){reject();ready('g');return};if(l){S.lines.push(l);extend(l,h)}draw();ui();ready('g')};
 c.onpointercancel=()=>{drag=null;draw()};
-$('f').onsubmit=e=>{e.preventDefault();check();if($('go').disabled)return;S.guess=val();S.over=S.guess==W0()?1:2;S.pts.push(S.over==1?pts(S.lines.length):0);$('g').blur();draw();ui();if(S.i==ROUND-1){const q=S;setTimeout(()=>{if(S==q)finish()},1900)}else ready('n')};
-const next=()=>{grow=null;quiet();if(S.i==ROUND-1){set=S.set+1;S=fresh()}else{S.i++;S.lines=first();S.over=0}$('g').value='';open();ready('g')};
+$('f').onsubmit=e=>{e.preventDefault();check();if($('go').disabled)return;S.guess=val();S.over=S.guess==W0()?1:2;S.pts.push(S.over==1?pts(S.lines.length):0);$('g').blur();draw();ui();if(!ONE&&S.i==ROUND-1){const q=S;setTimeout(()=>{if(S==q)finish()},1900)}else ready('n')};
+const next=()=>{grow=null;quiet();if(ONE)S=fresh();else if(S.i==ROUND-1){set=S.set+1;S=fresh()}else{S.i++;S.lines=first();S.over=0}$('g').value='';open();ready('g')};
 $('n').onclick=$('again').onclick=next;
 const open=()=>{extend(S.lines[0],0);draw();ui()};
 const start=s=>{const kept=s?.v==V;if(kept)S=s;if(S.over&&S.i==ROUND-1)S.done=1;const ro=new ResizeObserver(size);ro.observe(c);size();ui();Promise.all([document.fonts?.load('200 40px Inter'),document.fonts?.load('500 40px Inter')]).then(()=>{size();if(!kept&&S.lines.length==1&&!S.over)open();if(self==top)ready('g')},()=>{})};
