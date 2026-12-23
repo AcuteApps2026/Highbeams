@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Highbeams</title>
 <meta name="description" content="Three hidden words a day. Draw lines to light them up, then guess. Fewer lines, more points.">
+<meta name="theme-color" content="#10131c">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..900&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#2443c9;--line:#8499f0;--hit:#ffe14d;--ink:#fff}
+:root{color-scheme:dark;--bg:#10131c;--line:#5a6377;--hit:#ffd84a;--ink:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden}
 body{margin:0;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:500 17px/1.35 Inter,"Helvetica Neue",Arial,sans-serif}
 /* the board is never bigger than a phone, so every screen shows the same size word, lines and drawing space */
 #app{position:relative;width:100%;height:100%;max-width:390px;max-height:760px;overflow:hidden;background:var(--bg)}
-@media (min-width:500px){body{background:#182f94}#app{border-radius:28px}}
+@media (min-width:500px){body{background:#05060a}#app{border-radius:28px}}
 canvas{inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}#c{position:absolute}
 header,form,#end{position:absolute;left:16px;right:16px;margin:auto;max-width:460px;text-align:center}
 header{top:16px;pointer-events:none;user-select:none;-webkit-user-select:none}
@@ -21,9 +22,9 @@ form,#end{bottom:16px}
 form div{display:flex;gap:8px}
 input,button{font:700 17px/1 Inter,"Helvetica Neue",Arial,sans-serif;height:50px;border-radius:10px;border:2px solid var(--ink)}
 input{flex:1;background:var(--bg);color:var(--ink);padding:0 14px;text-transform:uppercase}
-input::placeholder{color:#cfd8ff;font-weight:500;text-transform:none}
+input::placeholder{color:#b4bccb;font-weight:500;text-transform:none}
 button{background:var(--ink);color:var(--bg);padding:0 20px;cursor:pointer}
-button:disabled,input:disabled{opacity:1;background:#3a56d3;color:#cfd8ff;border-color:#8499f0;cursor:default}
+button:disabled,input:disabled{opacity:1;background:#232938;color:#b4bccb;border-color:#5a6377;cursor:default}
 :focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 form p{font-size:15px;margin:0 0 8px}
 #rd{font-weight:700;color:var(--hit)}
@@ -105,7 +106,7 @@ function ui(){const n=S.lines.length,e=S.over,last=!ONE&&S.i==ROUND-1;
 const mouse=matchMedia('(hover:hover) and (pointer:fine)'),ready=i=>{if(mouse.matches)$(i).focus({preventScroll:true})};
 function finish(){S.done=1;ui();ready('again');if(total())confetti()}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const f=$('cf'),k=f.getContext('2d'),r=devicePixelRatio||1,W=innerWidth,H=innerHeight,C=['#ffe14d','#fff','#ff7d66','#8fe3ff','#ffa8d8'];
+  const f=$('cf'),k=f.getContext('2d'),r=devicePixelRatio||1,W=innerWidth,H=innerHeight,C=['#ffd84a','#fff','#ff7d66','#8fe3ff','#ffa8d8'];
   f.hidden=false;f.width=W*r;f.height=H*r;k.scale(r,r);
   const P=Array.from({length:150},(_,i)=>({x:Math.random()*W,y:-20-Math.random()*H*.7,s:6+Math.random()*7,v:190+Math.random()*190,w:20+Math.random()*30,a:Math.random()*7,c:C[i%5]})),t0=performance.now();
   requestAnimationFrame(function step(n){const t=Math.max(0,n-t0)/1000;k.clearRect(0,0,W,H);if(t>5||!S.done){f.hidden=true;return}
