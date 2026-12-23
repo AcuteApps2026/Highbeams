@@ -64,15 +64,16 @@ const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),off=document
 const css=getComputedStyle(document.documentElement),col=k=>css.getPropertyValue(k).trim(),FONT=(s,w=wt)=>`${w} ${s}px Inter,"Helvetica Neue",Arial,sans-serif`;
 let wt=200; // current letter weight; both sliders are multiples of the original (weight 200) letter stroke
 const stem=w=>{o.font=FONT(1000,w);const m=o.measureText('I');return(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/1000};
-// Testing: everyone gets the same words. A refresh starts at today's first set of 3; "Play 3 more" moves to the next set.
-// Each local date owns 30 words (10 sets). Later: one set per day from a master list.
-const now=new Date(),DAY=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);let set=0;
-// Testing: while ONE is set, every device always shows only this word. Set it to '' to go back to rounds of 3.
-const ONE='MARKET';
+// Testing: random words for each player, without repeats on this device. Later: the same 3 words per day for everyone, from a master list.
+let seen=[];try{seen=JSON.parse(localStorage.getItem('hw2-seen'))||[]}catch{}
+function pick(){if(!Array.isArray(seen)||seen.length>=WORDS.length)seen=[];let i;do i=Math.floor(Math.random()*WORDS.length);while(seen.includes(WORDS[i]));
+  seen.push(WORDS[i]);try{localStorage.setItem('hw2-seen',JSON.stringify(seen))}catch{}return i}
+// Comparing screens: put a word from the list here, such as 'MARKET', and every device shows only that word. '' plays normal rounds of 3.
+const ONE='';
 // lines are stored relative to the word (centre = 0,0; unit = font size) so they stay put on resize
 const MAX=5,pts=n=>MAX+1-n,pl=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 // a round is 3 words; every word opens with one given line, level through the exact middle, which counts as line 1
-const ROUND=3,V='r5-'+ONE+WORDS.length,first=()=>[[0,0,1,0]],fresh=()=>({v:V,set,round:Array.from({length:ROUND},(_,k)=>ONE?WORDS.indexOf(ONE):(DAY*30+set*ROUND+k)%WORDS.length),i:0,pts:[],lines:first(),over:0});
+const ROUND=3,V='r6-'+ONE+WORDS.length,first=()=>[[0,0,1,0]],fresh=()=>({v:V,round:Array.from({length:ROUND},()=>ONE?WORDS.indexOf(ONE):pick()),i:0,pts:[],lines:first(),over:0});
 const W0=()=>WORDS[S.round[S.i]],total=()=>S.pts.reduce((a,b)=>a+b,0);
 let S=fresh(),drag=null,G={},grow=null; // grow: the newest line stretching from the dragged segment to the screen edges
 function size(){
@@ -131,7 +132,7 @@ c.onpointermove=e=>{if(!drag||!e.isPrimary)return;const dx=e.offsetX-drag.x,dy=e
 c.onpointerup=e=>{if(!drag||!e.isPrimary)return;const {l,h,no}=drag;drag=null;if(l&&no){reject();ready('g');return};if(l){S.lines.push(l);extend(l,h)}draw();ui();ready('g')};
 c.onpointercancel=()=>{drag=null;draw()};
 $('f').onsubmit=e=>{e.preventDefault();check();if($('go').disabled)return;S.guess=val();S.over=S.guess==W0()?1:2;S.pts.push(S.over==1?pts(S.lines.length):0);$('g').blur();draw();ui();if(!ONE&&S.i==ROUND-1){const q=S;setTimeout(()=>{if(S==q)finish()},1900)}else ready('n')};
-const next=()=>{grow=null;quiet();if(ONE)S=fresh();else if(S.i==ROUND-1){set=S.set+1;S=fresh()}else{S.i++;S.lines=first();S.over=0}$('g').value='';open();ready('g')};
+const next=()=>{grow=null;quiet();if(ONE)S=fresh();else if(S.i==ROUND-1)S=fresh();else{S.i++;S.lines=first();S.over=0}$('g').value='';open();ready('g')};
 $('n').onclick=$('again').onclick=next;
 const open=()=>{extend(S.lines[0],0);draw();ui()};
 const start=s=>{const kept=s?.v==V;if(kept)S=s;if(S.over&&S.i==ROUND-1)S.done=1;const ro=new ResizeObserver(size);ro.observe(c);size();ui();Promise.all([document.fonts?.load('200 40px Inter'),document.fonts?.load('500 40px Inter')]).then(()=>{size();if(!kept&&S.lines.length==1&&!S.over)open();if(self==top)ready('g')},()=>{})};
