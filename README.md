@@ -2,7 +2,7 @@
 
 A word game prototype. A 4 to 6 letter word is hidden on the screen. Drag to draw a line, and the word lights up only where the line crosses it.
 
-**Play:** https://poodue2026.github.io/Highbeams/
+**Play:** https://acuteapps2026.github.io/Highbeams/
 
 ## Rules
 
